@@ -91,17 +91,17 @@ Depending on requirements we recommend the following filtering:
 
 **High confidence:**
 ```
-(AB > 3) || (GCD > 1)
+(AB > 3) || (GCD > 1) || (CHAOS > 1)
 ```
 
 **Comprehensive coverage:**
 ```
-(AB > 1) || (GCD > 1)
+(AB > 1) || (GCD > 1) || (CHAOS > 1)
 ```
 
 ### Detection methods
 
-The census uses two detection methods:
+The census uses three detection methods:
 
 **Anycast-based (AB):** Detects anycast using anycast.
 A prefix is considered anycast if multiple PoPs receive replies.
@@ -113,6 +113,11 @@ Three probe protocols are used: ICMP/ping, TCP SYN/ACK, and DNS/UDP.
 **Latency-based (GCD):** Detects anycast using latency measurements and Great-Circle-Distance calculations.
 
 - **False negatives (FNs):** Highly accurate, but struggles with detecting regional anycast (i.e., anycast deployed within a tight geographic area).
+
+**Label-based (CHAOS):** Detects anycast by parsing CHAOS (`hostname.bind`, `id.server`) and NSID labels for DNS servers to extract geohints.
+Extracted locations are verified using RTT plausibility checks (see [MiGreedy](https://github.com/rhendriks/MiGreedy)).
+
+-**Incomplete:** Works only for anycast DNS targets that configure such labels with encoded geolocations.
 
 **NOTE**
 We provide unicast geolocation results when AB > 1 but GCD == 1.
@@ -147,14 +152,16 @@ YYYY/MM/DD/stats
 | `prefix` | The candidate anycast prefix: /24 for IPv4 (e.g., `1.0.0.0/24`), /48 for IPv6 |
 | `AB` | Locations found using anycast-based method |
 | `GCD` | Locations found using latency-based method |
+| `CHAOS` | Locations found using label-based method |
 | `partial` | Whether partial anycast was detected (IPv4 only) |
 | `backing_prefix` | Corresponding IP routing table prefix (RouteViews) |
-| `ASN` | ASN(s) announcing the prefix (MOASes separated by `;`) |
+| `ASN` | ASN(s) announcing the prefix (MOASes separated by `_`) |
 | `locations` | One entry per geolocated location (see below) |
 
 For `AB` and `GCD` we scan with multiple protocols, these values reflect the highest value found.
 We probe `AB` using ICMP, UDP, TCP.
 We probe `GCD` using ICMP, TCP.
+We probe `CHAOS` using DNS.
 
 Per-protocol breakdown is available on manycast.net
 
@@ -239,6 +246,7 @@ We make all measurement and analysis tooling publicly available under the MPL 2.
 
 [MiGreedy](https://github.com/rhendriks/MiGreedy) is our optimized implementation of [iGreedy's algorithm](https://ieeexplore.ieee.org/document/7470242) for IP geolocation, designed for large-scale production censuses.
 It supports unicast geolocation, improved detection using intersection, and confidence/accuracy metrics.
+MiGreedy also extracts locations from geohints in labels (CHAOS).
 
 ## License
 
