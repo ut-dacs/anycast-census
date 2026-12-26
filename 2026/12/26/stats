@@ -1,0 +1,16 @@
+ICMPv4 GCD nodes: 398
+ICMPv6 GCD nodes: 162
+
+Counts:
+* Anycast-based ICMPv4: 36,177
+* Anycast-based TCPv4: 12,333
+* Anycast-based DNSv4: 3,636
+* GCD-based ICMPv4: 17,216
+* GCD-based TCPv4: 8,935
+* CHAOS-based DNSv4: 1,237
+* Anycast-based ICMPv6: 15,695
+* Anycast-based TCPv6: 10,307
+* Anycast-based DNSv6: 2,499
+* GCD-based ICMPv6: 14,625
+* GCD-based TCPv6: 9,910
+* CHAOS-based DNSv6: 1,243
